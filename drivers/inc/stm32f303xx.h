@@ -289,6 +289,11 @@ typedef struct
 	volatile uint32_t SPIx_I2SPR;   /* I2S Prescaler Register   	Offset : 0x20 */
 }SPI_RegDef_t;
 
+#define SPI1 ((SPI_RegDef_t*)SPI1_BASEADDR)
+#define SPI2 ((SPI_RegDef_t*)SPI2_BASEADDR)
+#define SPI3 ((SPI_RegDef_t*)SPI3_BASEADDR)
+#define SPI4 ((SPI_RegDef_t*)SPI4_BASEADDR)
+
 /* Individual ADC and common-register bases. Existing group aliases retained. */
 #define ADC1_BASEADDR          (AHB3PERIPH_BASE + 0x0000U)
 #define ADC2_BASEADDR          (AHB3PERIPH_BASE + 0x0100U)

@@ -5,15 +5,16 @@
  *      Author: drbg
  */
 
+#include <string.h>
 #include "stm32f303xx.h"
 #include "stm32f303xx_spi_driver.h"
 
 /* Utilizziamo la periferica SPI2
  *
- * PB13 : SPI2_SCK
- * PB12 : SPI2_NSS
- * PB14 : SPI2_MISO
- * PB15 : SPI2_MOSI
+ * PB13 : SPI2_SCK 	-> Connessione su Board CN10 - 30
+ * PB12 : SPI2_NSS  -> Connessione su Board CN10 - 16
+ * PB14 : SPI2_MISO -> Connessione su Board CN10 - 28
+ * PB15 : SPI2_MOSI -> Connessione su Board CN10 - 26
  *
  *	ALT Function Mode : 5
  *

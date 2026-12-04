@@ -556,4 +556,9 @@ typedef struct
 #define SPI_SR_FRLVL		9
 #define SPI_SR_FTLVL		11
 
+/***************************************************************************************
+* 						Utility Functions
+****************************************************************************************/
+void delay(uint32_t delayAmount);
+
 #endif /* INC_STM32F303XX_H_ */

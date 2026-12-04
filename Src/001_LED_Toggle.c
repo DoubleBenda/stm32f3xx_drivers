@@ -8,14 +8,6 @@
 //#include <stdint.h>
 #include "stm32f303xx.h"
 
-void delay(void)
-{
-	for(uint32_t i = 0; i < 150000; i++)
-	{
-
-	}
-}
-
 //#define USE_PUSH_PULL
 #define USE_OPEN_DRAIN
 
@@ -40,7 +32,7 @@ int main(void)
 	while(1)
 	{
 		GPIO_ToggleOutputPin(GpioLed.pGPIOx, GpioLed.GPIO_PinConfig.GPIO_PinNumber);
-		delay();
+		delay(150000);
 	}
 	return 0;
 }
@@ -69,7 +61,7 @@ int main(void)
 	while(1)
 	{
 		GPIO_ToggleOutputPin(GpioLed.pGPIOx, GpioLed.GPIO_PinConfig.GPIO_PinNumber);
-		delay();
+		delay(150000);
 	}
 	return 0;
 }

@@ -56,9 +56,3 @@ void EXTI15_10_IRQHandler(void)
 							GPIO_Led.GPIO_PinConfig.GPIO_PinNumber
 							);
 }
-
-
-
-
-
-

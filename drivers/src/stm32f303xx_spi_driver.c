@@ -28,11 +28,50 @@ void SPI_PeripheralClockControl(SPI_RegDef_t *pSPIx, uint8_t EnableOrDisable)
 	}
 }
 
+void SPI_PeripheralControl(SPI_RegDef_t *pSPIx, uint8_t EnableOrDisable)
+{
+	if(EnableOrDisable == ENABLE)
+	{
+		pSPIx->CR1 |= (1U << SPI_CR1_SPE);
+	}
+	else
+	{
+		pSPIx->CR1 &= ~(1U << SPI_CR1_SPE);
+	}
+}
+
+void SPI_SSI_Config(SPI_RegDef_t *pSPIx, uint8_t EnableOrDisable)
+{
+	if(EnableOrDisable == ENABLE)
+	{
+		pSPIx->CR1 |= (1U << SPI_CR1_SSI);
+	}
+	else
+	{
+		pSPIx->CR1 &= ~(1U << SPI_CR1_SSI);
+	}
+}
+
+void SPI_SSOE_Config(SPI_RegDef_t *pSPIx, uint8_t EnableOrDisable)
+{
+	if(EnableOrDisable == ENABLE)
+	{
+		pSPIx->CR2 |= (1U << SPI_CR2_SSOE);
+	}
+	else
+	{
+		pSPIx->CR2 &= ~(1U << SPI_CR2_SSOE);
+	}
+}
+
 /*
 * Init and De-Init
 */
 void SPI_Init(SPI_Handle_t *pSPIHandle)
 {
+	// Enable the Peripheral Clock
+	SPI_PeripheralClockControl(pSPIHandle->pSPIx, ENABLE);
+
 	// first lets configure the SPI_CR1 register
 	uint32_t tempregCR1 = 0;
 	uint32_t tempregCR2 = 0;

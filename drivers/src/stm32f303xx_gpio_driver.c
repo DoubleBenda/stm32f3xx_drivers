@@ -57,12 +57,15 @@ void GPIO_Init(GPIO_Handle_t *pGPIOHandle)
 {
 	uint32_t temp = 0; // temp. register
 
+	// Enable the peripheral clock
+	GPIO_PeripheralClockControl(pGPIOHandle->pGPIOx, ENABLE);
+
 	// 1. configure the mode of the gpio pin ****************************
 	if(pGPIOHandle->GPIO_PinConfig.GPIO_PinMode <= GPIO_MODE_ANALOG)
 	{
 		// non interrupt modes
 		temp = (pGPIOHandle->GPIO_PinConfig.GPIO_PinMode << (2U * pGPIOHandle->GPIO_PinConfig.GPIO_PinNumber));
-		pGPIOHandle->pGPIOx->MODER &= ~( 0x3U <<  pGPIOHandle->GPIO_PinConfig.GPIO_PinNumber); // clearing
+		pGPIOHandle->pGPIOx->MODER &= ~( 0x3U <<  (2U * pGPIOHandle->GPIO_PinConfig.GPIO_PinNumber)); // clearing
 		pGPIOHandle->pGPIOx->MODER |= temp; // setting
 	}
 	else
@@ -125,10 +128,10 @@ void GPIO_Init(GPIO_Handle_t *pGPIOHandle)
 	// 5. configure the alternate functionality
 	if(pGPIOHandle->GPIO_PinConfig.GPIO_PinMode == GPIO_MODE_ALTFN)
 	{
-		uint8_t AFRIndex= pGPIOHandle->GPIO_PinConfig.GPIO_PinMode / 8U;
-		uint8_t position = pGPIOHandle->GPIO_PinConfig.GPIO_PinMode % 8U;
+		uint8_t AFRIndex= pGPIOHandle->GPIO_PinConfig.GPIO_PinNumber / 8U;
+		uint8_t position = pGPIOHandle->GPIO_PinConfig.GPIO_PinNumber % 8U;
 
-		pGPIOHandle->pGPIOx->AFR[AFRIndex] &= ~( 0xF << (4U * position)); // clearing
+		pGPIOHandle->pGPIOx->AFR[AFRIndex] &= ~( 0xFU << (4U * position)); // clearing
 		pGPIOHandle->pGPIOx->AFR[AFRIndex] |= pGPIOHandle->GPIO_PinConfig.GPIO_PinAltFunMode << (4U * position); // setting
 	}
 	temp = 0;

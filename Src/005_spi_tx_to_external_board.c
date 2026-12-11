@@ -10,14 +10,11 @@
 #include <string.h>
 
 /* Utilizziamo la periferica SPI2
- * *
- * 	PI0  : 	SPI2_NSS
  *
- * 	PI1 : 	SPI2_SCK
- *
- * 	PB14 : 	SPI2_MISO
- *
- *	PB15 : 	SPI2_MOSI
+ * PB13 : SPI2_SCK 	-> Connessione su Board CN10 - 30
+ * PB12 : SPI2_NSS  -> Connessione su Board CN10 - 16
+ * PB14 : SPI2_MISO -> Connessione su Board CN10 - 28
+ * PB15 : SPI2_MOSI -> Connessione su Board CN10 - 26
  *
  *	ALT Function Mode : 5
  *
@@ -50,8 +47,8 @@ void SPI_GPIO_Inits()
 	GPIO_Init(&SPIPins);
 
 	// Configure MISO
-	SPIPins.GPIO_PinConfig.GPIO_PinNumber = GPIO_PIN_NO_14;
-	GPIO_Init(&SPIPins);
+	//SPIPins.GPIO_PinConfig.GPIO_PinNumber = GPIO_PIN_NO_14;
+	//GPIO_Init(&SPIPins);
 }
 
 void SPI2_Inits(SPI_Handle_t* pSPIHandle)
@@ -59,13 +56,14 @@ void SPI2_Inits(SPI_Handle_t* pSPIHandle)
 	pSPIHandle->pSPIx = SPI2;
 	pSPIHandle->SPIConfig.BusConfig = SPI_BUS_CONFIG_FULLDUPLEX;
 	pSPIHandle->SPIConfig.DeviceMode = SPI_DEVICE_MODE_MASTER;
-	pSPIHandle->SPIConfig.SclkSpeed = SPI_SCLK_SPEED_DIV_128; // generate serial clock of 8 MHz
+	pSPIHandle->SPIConfig.SclkSpeed = SPI_SCLK_SPEED_DIV_8; // generate serial clock of 8 MHz
 	pSPIHandle->SPIConfig.DFF = SPI_DFF_8BITS;
 	pSPIHandle->SPIConfig.CPOL = SPI_CPOL_LOW;
 	pSPIHandle->SPIConfig.CPHA = SPI_CPHA_LOW;
 	pSPIHandle->SPIConfig.SSM = SPI_SSM_DI;	// Hardware slave management
 
 	SPI_Init(pSPIHandle);
+	SPI2->CR2 |= (1U << SPI_CR2_SSOE) | (1U << SPI_CR2_NSSP);
 }
 
 void GPIO_ButtonAndLedInits(GPIO_Handle_t* pGPIOButton, GPIO_Handle_t* pGPIOLed)
@@ -92,7 +90,7 @@ void GPIO_ButtonAndLedInits(GPIO_Handle_t* pGPIOButton, GPIO_Handle_t* pGPIOLed)
 
 int main(void)
 {
-	char user_data[] = "Hello Woorld";
+	char user_data[] = "BombaRassClatPussyBombaBloodClat";
 
 	SPI_Handle_t SPI2Handle;
 	GPIO_Handle_t GPIO_Button;
@@ -128,6 +126,7 @@ int main(void)
 			// first send message lenght information
 			uint8_t dataLen = strlen(user_data);
 			SPI_SendData(SPI2Handle.pSPIx, &dataLen, 1U);
+			delay(1);
 
 			// Then Send The Actual Data
 			SPI_SendData(SPI2Handle.pSPIx,(uint8_t*)user_data,strlen(user_data));

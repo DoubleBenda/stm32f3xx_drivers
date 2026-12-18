@@ -1,0 +1,133 @@
+/*
+ * 006_spi_slave_communication_from_F746.c
+ *
+ *  Created on: 17 dic 2026
+ *      Author: drbg
+ */
+
+#include "stm32f303xx.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+/* Utilizziamo la periferica SPI2
+ *
+ * PB13 : SPI2_SCK 	-> Connessione su Board CN10 - 30
+ * PB12 : SPI2_NSS  -> Connessione su Board CN10 - 16
+ * PB14 : SPI2_MISO -> Connessione su Board CN10 - 28
+ * PB15 : SPI2_MOSI -> Connessione su Board CN10 - 26
+ *
+ *	ALT Function Mode : 5
+ *
+ *	Questa non è l'unica possibile configurazione, si potrebbero usare anche altri pin.
+ *	ho deciso di utilizzare questi per occupare una sola porta GPIO
+ *
+*/
+
+void SPI_GPIO_Inits()
+{
+	GPIO_Handle_t SPIPins;
+
+	SPIPins.pGPIOx = GPIOB;
+	SPIPins.GPIO_PinConfig.GPIO_PinMode = GPIO_MODE_ALTFN;
+	SPIPins.GPIO_PinConfig.GPIO_PinAltFunMode = 5U;
+	SPIPins.GPIO_PinConfig.GPIO_PinOPType = GPIO_OP_TYPE_PP;
+	SPIPins.GPIO_PinConfig.GPIO_PinPuPdControl = GPIO_NO_PUPD;
+	SPIPins.GPIO_PinConfig.GPIO_PinSpeed = GPIO_SPEED_FAST;
+
+	// Configure SCLK
+	SPIPins.GPIO_PinConfig.GPIO_PinNumber = GPIO_PIN_NO_13;
+	GPIO_Init(&SPIPins);
+
+	// Configure NSS
+	SPIPins.GPIO_PinConfig.GPIO_PinNumber = GPIO_PIN_NO_12;
+	GPIO_Init(&SPIPins);
+
+	// Configure MOSI
+	SPIPins.GPIO_PinConfig.GPIO_PinNumber = GPIO_PIN_NO_15;
+	GPIO_Init(&SPIPins);
+
+	// Configure MISO
+	SPIPins.GPIO_PinConfig.GPIO_PinNumber = GPIO_PIN_NO_14;
+	GPIO_Init(&SPIPins);
+}
+
+void SPI2_Inits(SPI_Handle_t* pSPIHandle)
+{
+	pSPIHandle->pSPIx = SPI2;
+	pSPIHandle->SPIConfig.BusConfig = SPI_BUS_CONFIG_FULLDUPLEX;
+	pSPIHandle->SPIConfig.DeviceMode = SPI_DEVICE_MODE_SLAVE;
+	pSPIHandle->SPIConfig.SclkSpeed = SPI_SCLK_SPEED_DIV_8; // generate serial clock of 8 MHz
+	pSPIHandle->SPIConfig.DFF = SPI_DFF_8BITS;
+	pSPIHandle->SPIConfig.CPOL = SPI_CPOL_LOW;
+	pSPIHandle->SPIConfig.CPHA = SPI_CPHA_LOW;
+	pSPIHandle->SPIConfig.SSM = SPI_SSM_DI;	// Hardware slave management
+
+	SPI_Init(pSPIHandle);
+	SPI2->CR2 |= (1U << SPI_CR2_SSOE) | (1U << SPI_CR2_NSSP);
+}
+
+void GPIO_LedInits(GPIO_Handle_t* pGPIOLed)
+{
+	// Configurazione LED ****************************************
+	pGPIOLed->pGPIOx = GPIOA;
+	pGPIOLed->GPIO_PinConfig.GPIO_PinNumber = GPIO_PIN_NO_5;
+	pGPIOLed->GPIO_PinConfig.GPIO_PinMode = GPIO_MODE_OUT;
+	pGPIOLed->GPIO_PinConfig.GPIO_PinSpeed = GPIO_SPEED_HIGH;
+	pGPIOLed->GPIO_PinConfig.GPIO_PinOPType = GPIO_OP_TYPE_PP;
+	pGPIOLed->GPIO_PinConfig.GPIO_PinPuPdControl = GPIO_NO_PUPD;
+
+	// Inizializzazione delle Periferiche utilizzate
+	//GPIO_Init(pGPIOButton);
+	GPIO_Init(pGPIOLed);
+}
+
+int main(void)
+{
+	//char user_data[] = "BombaRassClatPussyBombaBloodClat";
+
+	SPI_Handle_t SPI2Handle;
+	//GPIO_Handle_t GPIO_Button;
+	GPIO_Handle_t GPIO_Led;
+
+	// this function is used to initialize the GPIO Ping to behave as SPI2 Pins
+	SPI_GPIO_Inits();
+	SPI2_Inits(&SPI2Handle);
+
+	/*
+	 * making SSOE 1 does NSS output enable
+	 * The NSS pin is automatically managed by the hardware
+	 * When SPE=1, NSS will be pulled to low
+	 * and when SPE=0 NSS will be set to high
+	 * */
+	SPI_SSOE_Config(SPI2Handle.pSPIx, ENABLE);
+
+	GPIO_LedInits(&GPIO_Led);
+
+	// Enable the SPI2 peripheral
+	SPI_PeripheralControl(SPI2Handle.pSPIx, ENABLE);
+
+	uint8_t rxBuffer = 0;
+
+	while(1)
+	{
+		SPI_ReceiveData(SPI2Handle.pSPIx, &rxBuffer, 1);
+		if(rxBuffer == 0)
+		{
+			// Turn off the LED
+			GPIO_WriteToOutputPin(GPIO_Led.pGPIOx,GPIO_Led.GPIO_PinConfig.GPIO_PinNumber,LOW);
+		}
+		else
+		{
+			// Turn on the LED
+			GPIO_WriteToOutputPin(GPIO_Led.pGPIOx,GPIO_Led.GPIO_PinConfig.GPIO_PinNumber,HIGH);
+		}
+	}
+
+	// Disable the SPI2 peripheral
+	SPI_PeripheralControl(SPI2Handle.pSPIx, DISABLE);
+
+	return 0;
+}
+

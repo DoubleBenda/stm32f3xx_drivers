@@ -8,7 +8,6 @@
 #include "stm32f303xx.h"
 #include <string.h>
 
-
 #include <stdio.h>
 #include<stdlib.h>
 #include<string.h>
